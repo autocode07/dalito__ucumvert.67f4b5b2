@@ -170,12 +170,34 @@ class UcumToPintTransformer(Transformer):
 
 
 class UcumToPintStrTransformer(Transformer):
+
+    def simple_unit(self, args):
+        # print("DBGsu>", repr(args), len(args))
+        if len(args) == 2:  # prefix is present  # noqa: PLR2004
+            return f"({args[0]}{args[1]})"
+
+        # Substitute UCUM atoms that cannot be defined in pint as units or aliases.
+        ret = MAPPINGS_UCUM_TO_PINT.get(args[0], args[0])
+        return f"({ret})"
     def main_term(self, args):
         # print("DBGmt>", repr(args), len(args))
         if len(args) == 2:  # unary DIVIDE  # noqa: PLR2004
             if getattr(args[1], "type", None):  # no unit, only an ANNOTATION
                 return "1"  # will create <Quantity(1, 'dimensionless')>
             return f"(1 / {args[1]})"
+        return f"({args[0]})"
+
+    def component(self, args):
+        # print("DBGc>", repr(args), len(args))
+        if args[1].type == "ANNOTATION":  # ignore annotations
+            # print(f"dropping annotation: {args[1]}")
+            return f"({args[0]})"
+        return args[:]
+
+    def annotatable(self, args):
+        # print("DBGan>", repr(args), len(args))
+        if len(args) == 2:  # exponent is present  # noqa: PLR2004
+            return f"{args[0]}**{int(args[1])}"
         return f"({args[0]})"
 
     def term(self, args):
@@ -194,28 +216,6 @@ class UcumToPintStrTransformer(Transformer):
             # division
             return f"({args[0]} / {args[2]})"
         return f"({args[0]})"  # no operator, return single component
-
-    def component(self, args):
-        # print("DBGc>", repr(args), len(args))
-        if args[1].type == "ANNOTATION":  # ignore annotations
-            # print(f"dropping annotation: {args[1]}")
-            return f"({args[0]})"
-        return args[:]
-
-    def simple_unit(self, args):
-        # print("DBGsu>", repr(args), len(args))
-        if len(args) == 2:  # prefix is present  # noqa: PLR2004
-            return f"({args[0]}{args[1]})"
-
-        # Substitute UCUM atoms that cannot be defined in pint as units or aliases.
-        ret = MAPPINGS_UCUM_TO_PINT.get(args[0], args[0])
-        return f"({ret})"
-
-    def annotatable(self, args):
-        # print("DBGan>", repr(args), len(args))
-        if len(args) == 2:  # exponent is present  # noqa: PLR2004
-            return f"{args[0]}**{int(args[1])}"
-        return f"({args[0]})"
 
 
 def ucum_preprocessor(unit_input):
