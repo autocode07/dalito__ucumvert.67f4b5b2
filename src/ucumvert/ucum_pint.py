@@ -108,14 +108,14 @@ MAPPINGS_UCUM_TO_PINT = {
 class UcumToPintTransformer(Transformer):
     def __init__(self, ureg=None):
         if ureg is None:
+            self.ureg = ureg
+        else:
             self.ureg = get_application_registry()
             # Append definitions for ucum units to the registry if not already done.
             if "peripheral_vascular_resistance_unit" not in self.ureg:
                 self.ureg.load_definitions(
                     Path(__file__).resolve().parent / "pint_ucum_defs.txt"
                 )
-        else:
-            self.ureg = ureg
 
     def main_term(self, args):
         # print("DBGmt>", repr(args), len(args))
