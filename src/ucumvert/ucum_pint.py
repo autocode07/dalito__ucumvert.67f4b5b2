@@ -348,19 +348,12 @@ def find_matching_pint_definitions(report_file: Path | None = None) -> None:
 
 
 class PintUcumRegistry(UnitRegistry):
-    def _after_init(self) -> None:
+
+    def _after_init(self) ->None:
         """This is called after all __init__"""
-        super()._after_init()  # load pint's default unit definitions
-
-        # Append definitions for ucum units to the registry.
-        loaded_files = self.load_definitions(
-            Path(__file__).resolve().parent / "pint_ucum_defs.txt"
-        )
-        self._build_cache(loaded_files)
-
-        # Initialise UCUM parser and transformer
-        self._ucum_parser = get_ucum_parser()
-        self._from_ucum_transformer = UcumToPintTransformer().transform
+        # Load UCUM-specific unit definitions from the pint_ucum_defs.txt file
+        ucum_defs_path = Path(__file__).resolve().parent / "pint_ucum_defs.txt"
+        self.load_definitions(ucum_defs_path)
 
     def from_ucum(self, ucum_code):
         """Transform an ucum_code to a pint unit.
@@ -369,9 +362,17 @@ class PintUcumRegistry(UnitRegistry):
         ----------
         ucum_code :
             Ucum code as string.
+
+        Returns
+        -------
+        Quantity
+            A pint Quantity representing the transformed UCUM code
         """
-        parsed_data = self._ucum_parser.parse(ucum_code)
-        return self._from_ucum_transformer(parsed_data)
+        # Use the UcumToPintTransformer to parse and convert the UCUM code
+        ucum_parser = get_ucum_parser()
+        transformer = UcumToPintTransformer(ureg=self)
+        parsed_data = ucum_parser.parse(ucum_code)
+        return transformer.transform(parsed_data)
 
 
 def run_examples():  # pragma: no cover
