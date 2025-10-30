@@ -105,7 +105,7 @@ MAPPINGS_UCUM_TO_PINT = {
 }
 
 
-class UcumToPintTransformer(Transformer):
+class UcumToPintTransformer():
     def __init__(self, ureg=None):
         if ureg is None:
             self.ureg = get_application_registry()
