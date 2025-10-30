@@ -174,8 +174,6 @@ def update_lark_ucum_grammar_file(
 
 
 def get_ucum_parser(grammar_file=None):
-    if grammar_file is None:
-        grammar_file = Path(__file__).resolve().parent / "ucum_grammar.lark"
     with grammar_file.open("r", encoding="utf8") as f:
         ucum_grammar = f.read()
     return Lark(ucum_grammar, start="main_term", strict=True)
