@@ -274,11 +274,28 @@ def format_unit_as_pint_definition(u):
 
 
 def is_in_registry(transformer, ucum_code):
+    """
+    Check if the given UCUM code can be converted to a pint unit in the registry.
+
+    Parameters
+    ----------
+    transformer : UcumToPintTransformer
+        The transformer to use for converting UCUM code to pint units
+    ucum_code : lark.Tree
+        The parsed UCUM code to check
+
+    Returns
+    -------
+    bool
+        True if the UCUM code can be converted to a pint unit, False otherwise
+    """
     try:
+        # Attempt to transform the UCUM code using the given transformer
         transformer.transform(ucum_code)
-    except (UndefinedUnitError, VisitError):
+        return True
+    except (UndefinedUnitError, DefinitionSyntaxError, VisitError):
+        # If transformation fails due to undefined unit, syntax error, or visit error
         return False
-    return True
 
 
 def find_matching_pint_definitions(report_file: Path | None = None) -> None:
