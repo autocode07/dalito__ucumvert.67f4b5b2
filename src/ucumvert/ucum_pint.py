@@ -202,15 +202,6 @@ class UcumToPintStrTransformer(Transformer):
             return f"({args[0]})"
         return args[:]
 
-    def simple_unit(self, args):
-        # print("DBGsu>", repr(args), len(args))
-        if len(args) == 2:  # prefix is present  # noqa: PLR2004
-            return f"({args[0]}{args[1]})"
-
-        # Substitute UCUM atoms that cannot be defined in pint as units or aliases.
-        ret = MAPPINGS_UCUM_TO_PINT.get(args[0], args[0])
-        return f"({ret})"
-
     def annotatable(self, args):
         # print("DBGan>", repr(args), len(args))
         if len(args) == 2:  # exponent is present  # noqa: PLR2004
