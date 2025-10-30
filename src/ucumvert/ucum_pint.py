@@ -163,8 +163,19 @@ class UcumToPintTransformer(Transformer):
         return self.ureg(MAPPINGS_UCUM_TO_PINT.get(args[0], args[0]))
 
     def annotatable(self, args):
-        # print("DBGan>", repr(args), len(args))
-        if len(args) == 2:  # exponent is present  # noqa: PLR2004
+        """
+        Process a unit with an optional exponent.
+    
+        If two arguments are provided, apply the exponent to the unit.
+        If only one argument is provided, return the unit as-is.
+    
+        Args:
+            args: A list of arguments, either [unit] or [unit, exponent]
+    
+        Returns:
+            A pint unit with the exponent applied, if an exponent is present
+        """
+        if len(args) == 2:  # exponent is present
             return args[0] ** int(args[1])
         return args[0]
 
