@@ -309,11 +309,6 @@ def find_matching_pint_definitions(report_file: Path | None = None) -> None:
         report.append(f"\n# === {section} ===")
         for ucum_code in get_fcn():
             lookup_str = f"{ucum_code}m" if section == "prefixes" else ucum_code
-            try:
-                parsed_data = ucum_parser.parse(lookup_str)
-            except VisitError as exc:
-                logger.exception("PARSER ERROR: %s", {exc.args[0]})
-                raise
             lookup_str = MAPPINGS_UCUM_TO_PINT.get(ucum_code, ucum_code)
             if is_in_registry(transformer_default, parsed_data):
                 if section == "prefixes":
