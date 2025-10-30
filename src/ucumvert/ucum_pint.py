@@ -169,7 +169,7 @@ class UcumToPintTransformer(Transformer):
         return args[0]
 
 
-class UcumToPintStrTransformer(Transformer):
+class UcumToPintStrTransformer():
     def main_term(self, args):
         # print("DBGmt>", repr(args), len(args))
         if len(args) == 2:  # unary DIVIDE  # noqa: PLR2004
